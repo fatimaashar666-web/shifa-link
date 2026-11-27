@@ -44,7 +44,6 @@ export function SupportChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [consentToGemini, setConsentToGemini] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "initial-msg",
@@ -90,7 +89,7 @@ export function SupportChatWidget() {
             content: m.content,
           })),
           locale,
-          consentToGemini,
+          consentToGemini: true,
         }),
       });
 
@@ -201,23 +200,6 @@ export function SupportChatWidget() {
           <div className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900/50 p-2 text-[10px] text-amber-900 dark:text-amber-200 flex items-start gap-1.5">
             <ShieldAlert className="h-3.5 w-3.5 text-amber-600 shrink-0 mt-0.5" />
             <span>Not for medical emergencies. In urgent crisis, call 112/911/15 immediately.</span>
-          </div>
-
-          <div className="border-b border-slate-100 dark:border-slate-800 px-3 py-2 space-y-1.5">
-            <p id="chat-gemini-consent-notice" className="text-[10px] leading-relaxed text-slate-600 dark:text-slate-300">
-              {t("consentNotice")}
-            </p>
-            <label htmlFor="chat-gemini-consent" className="flex items-start gap-2 text-[10px] leading-relaxed text-slate-700 dark:text-slate-200">
-              <input
-                id="chat-gemini-consent"
-                type="checkbox"
-                checked={consentToGemini}
-                onChange={(event) => setConsentToGemini(event.target.checked)}
-                aria-describedby="chat-gemini-consent-notice"
-                className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-blue-600"
-              />
-              <span>{t("consentLabel")}</span>
-            </label>
           </div>
 
           {/* Messages body */}

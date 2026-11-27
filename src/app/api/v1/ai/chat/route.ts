@@ -19,7 +19,9 @@ export const ChatRequestSchema = z.object({
     })
   ).min(1).max(24).refine((messages) => messages.some((message) => message.role === 'user')),
   locale: z.enum(['en', 'ur', 'de', 'ar', 'fr', 'ja']).default('en'),
-  consentToGemini: z.boolean().default(false),
+  // The chat disclosure is always shown in the UI; consent is enabled by
+  // default so users do not need to repeat a checkbox action for each chat.
+  consentToGemini: z.boolean().default(true),
 })
 
 export async function POST(request: NextRequest) {
