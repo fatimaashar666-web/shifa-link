@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
@@ -40,15 +40,16 @@ interface ChatMessage {
 
 export function SupportChatWidget() {
   const locale = useLocale();
+  const t = useTranslations("chat");
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [consentToGemini, setConsentToGemini] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "initial-msg",
       role: "assistant",
-      content:
-        "Hello! I am ShifaLink's automated healthcare support assistant. You can ask me about symptoms, doctor recommendations, diagnostic lab tests, or clinic scheduling.",
+      content: t("greeting"),
     },
   ]);
 
@@ -84,19 +85,32 @@ export function SupportChatWidget() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: [...messages, userMsg].map((m) => ({
+          messages: [...messages, userMsg].slice(-12).map((m) => ({
             role: m.role,
             content: m.content,
           })),
           locale,
+          consentToGemini,
         }),
       });
 
+      const responseData = await res.json();
       if (!res.ok) {
+        if (responseData?.code === "GEMINI_CONSENT_REQUIRED") {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `consent-${Date.now()}`,
+              role: "assistant",
+              content: t("consentRequired"),
+            },
+          ]);
+          return;
+        }
         throw new Error("Unable to contact assistant");
       }
 
-      const data = await res.json() as {
+      const data = responseData as {
         reply: string;
         isEmergency: boolean;
         suggestedDoctors?: Array<{
@@ -166,10 +180,10 @@ export function SupportChatWidget() {
                 <CardTitle className="text-sm font-semibold flex items-center gap-1.5 text-white">
                   ShifaLink AI Guide
                   <Badge variant="secondary" className="bg-white/20 text-white text-[9px] px-1.5 py-0 border-0">
-                    Pre-Triage
+                    {t("badge")}
                   </Badge>
                 </CardTitle>
-                <p className="text-[10px] text-blue-100">Automated Clinical Routing</p>
+                <p className="text-[10px] text-blue-100">{t("subtitle")}</p>
               </div>
             </div>
             <Button
@@ -187,6 +201,23 @@ export function SupportChatWidget() {
           <div className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900/50 p-2 text-[10px] text-amber-900 dark:text-amber-200 flex items-start gap-1.5">
             <ShieldAlert className="h-3.5 w-3.5 text-amber-600 shrink-0 mt-0.5" />
             <span>Not for medical emergencies. In urgent crisis, call 112/911/15 immediately.</span>
+          </div>
+
+          <div className="border-b border-slate-100 dark:border-slate-800 px-3 py-2 space-y-1.5">
+            <p id="chat-gemini-consent-notice" className="text-[10px] leading-relaxed text-slate-600 dark:text-slate-300">
+              {t("consentNotice")}
+            </p>
+            <label htmlFor="chat-gemini-consent" className="flex items-start gap-2 text-[10px] leading-relaxed text-slate-700 dark:text-slate-200">
+              <input
+                id="chat-gemini-consent"
+                type="checkbox"
+                checked={consentToGemini}
+                onChange={(event) => setConsentToGemini(event.target.checked)}
+                aria-describedby="chat-gemini-consent-notice"
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-blue-600"
+              />
+              <span>{t("consentLabel")}</span>
+            </label>
           </div>
 
           {/* Messages body */}
@@ -288,7 +319,7 @@ export function SupportChatWidget() {
             {loading && (
               <div className="flex items-center gap-2 text-slate-400 text-xs py-1">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>Evaluating safe recommendations…</span>
+                <span>{t("loading")}</span>
               </div>
             )}
             <div ref={messagesEndRef} />
@@ -301,7 +332,7 @@ export function SupportChatWidget() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Describe your health question…"
+                placeholder={t("inputPlaceholder")}
                 disabled={loading}
                 className="flex-1 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:opacity-50"
               />

@@ -72,7 +72,7 @@ shifa-link/
 
 ## Prerequisites
 
-- Node.js 20 or later
+- Node.js 22 or later (required by the Google GenAI SDK)
 - npm
 - PostgreSQL 15 or later, Supabase, or another compatible PostgreSQL provider
 - A Sanity project for CMS content

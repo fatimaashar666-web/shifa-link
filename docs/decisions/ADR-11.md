@@ -25,7 +25,7 @@ STORAGE_REGION="auto"
 
 # Gemini
 AI_PROVIDER_API_KEY="<GEMINI_API_KEY>"
-AI_PROVIDER_MODEL="gemini-1.5-pro"   # confirm at M7
+AI_PROVIDER_MODEL="gemini-2.5-flash"
 ```
 
 ## Consequences
@@ -33,5 +33,6 @@ AI_PROVIDER_MODEL="gemini-1.5-pro"   # confirm at M7
 - Database Agent uses `postgresql://` from Railway's managed Postgres in M10
 - Redis from Railway's managed Redis in M10
 - BullMQ worker deployed as a Railway service alongside the Next.js app
-- Gemini SDK (`@google/generative-ai` or `@ai-sdk/google`) added to `src/server/ai/` only — not client-importable
+- Google GenAI SDK (`@google/genai`) is used in `src/server/ai/` only; it requires Node.js 22 or later and is not client-importable
+- Chat message content is sent to Gemini only after explicit user consent; local emergency screening does not call Gemini
 - Cloudflare R2 SDK (`@aws-sdk/client-s3` — R2 is S3-compatible) used in `src/server/storage/` only

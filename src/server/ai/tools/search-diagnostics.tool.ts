@@ -9,8 +9,8 @@ import * as diagService from '@/server/services/diagnostic.service'
 
 export const SearchDiagnosticsToolInputSchema = z.object({
   type: z.enum(['LAB', 'RADIOLOGY']).optional().describe('Type of diagnostic service: "LAB" or "RADIOLOGY"'),
-  category: z.string().optional().describe('Clinical category, e.g. "Haematology", "Radiography", "Endocrinology", "Ultrasound"'),
-  query: z.string().optional().describe('Test name or keyword, e.g. "CBC", "X-Ray", "Lipid", "HbA1c"'),
+  category: z.string().trim().max(100).optional().describe('Clinical category, e.g. "Haematology", "Radiography", "Endocrinology", "Ultrasound"'),
+  query: z.string().trim().max(100).optional().describe('Test name or keyword, e.g. "CBC", "X-Ray", "Lipid", "HbA1c"'),
 })
 
 export type SearchDiagnosticsToolInput = z.infer<typeof SearchDiagnosticsToolInputSchema>

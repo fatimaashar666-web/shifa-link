@@ -9,6 +9,7 @@ import 'server-only'
 import { createClient } from 'next-sanity'
 import { ArticleDocument, FaqDocument, LegalPageDocument } from './types'
 import { ARTICLES_QUERY, ARTICLE_BY_SLUG_QUERY } from './queries/articles'
+import { FAQS_BY_CATEGORY_QUERY, FAQS_QUERY } from './queries/faqs'
 import { LEGAL_PAGE_BY_TYPE_QUERY } from './queries/legal'
 import { FALLBACK_LEGAL_PAGES } from './legal-fallbacks'
 
@@ -334,8 +335,22 @@ export async function getLegalPage(
 }
 
 export async function getFaqs(category?: string): Promise<FaqDocument[]> {
-  if (category) {
-    return Promise.resolve(FALLBACK_FAQS.filter((f) => f.category === category))
+  const fallbackFaqs = category
+    ? FALLBACK_FAQS.filter((faq) => faq.category === category)
+    : FALLBACK_FAQS
+
+  if (!sanityClient) return fallbackFaqs
+
+  try {
+    const faqs = category
+      ? await sanityClient.fetch<FaqDocument[]>(FAQS_BY_CATEGORY_QUERY, { category })
+      : await sanityClient.fetch<FaqDocument[]>(FAQS_QUERY)
+    const approvedFaqs = faqs.length > 0 ? faqs : FALLBACK_FAQS
+    return category
+      ? approvedFaqs.filter((faq) => faq.category === category)
+      : approvedFaqs
+  } catch (error) {
+    console.error('Unable to fetch approved FAQs from Sanity:', error)
+    return fallbackFaqs
   }
-  return Promise.resolve(FALLBACK_FAQS)
 }

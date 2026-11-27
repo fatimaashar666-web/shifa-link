@@ -33,6 +33,16 @@
     "filter": "Filtrer",
     "submit": "Valider"
   },
+  "chat": {
+    "greeting": "Bonjour ! Je peux rechercher des médecins, des services de diagnostic et des informations d’aide approuvées de ShifaLink.",
+    "badge": "Basé sur les données",
+    "subtitle": "Les réponses utilisent les fiches ShifaLink et les informations d’aide approuvées.",
+    "consentNotice": "Pour répondre, votre message et le contexte récent de la conversation, y compris d’éventuels symptômes, peuvent être envoyés à Google Gemini. Seules les fiches publiques des médecins et des services de diagnostic ainsi que les informations d’aide approuvées sont consultées. N’incluez pas de dossiers médicaux, de noms, de données de compte, de mots de passe, de codes à usage unique ni d’informations de paiement.",
+    "consentLabel": "J’accepte l’envoi de mes messages à Google Gemini pour générer des réponses.",
+    "consentRequired": "Cette question nécessite une réponse générée par l’IA. Veuillez lire la notice et cocher la case de consentement avant de continuer.",
+    "inputPlaceholder": "Questions sur les médecins, les examens ou ShifaLink...",
+    "loading": "Recherche dans les informations ShifaLink..."
+  },
   "articles": {
     "description": "Articles évalués cliniquement et ressources d’éducation des patients pour vous aider à prendre des décisions éclairées concernant les rendez-vous et les examens diagnostiques.",
     "paginationLabel": "Pagination des articles",

@@ -67,9 +67,11 @@ Configure the following environment variables in the Railway dashboard:
 ### AI Assistant & Runtime Model
 | Variable | Description |
 |---|---|
-| `AI_PROVIDER_API_KEY` | Gemini API key for clinical pre-triage agent |
-| `AI_PROVIDER_MODEL` | e.g. `gemini-1.5-flash` or `gemini-2.0-flash` |
+| `AI_PROVIDER_API_KEY` | Gemini API key; keep server-side and never use a `NEXT_PUBLIC_` prefix |
+| `AI_PROVIDER_MODEL` | Gemini model enabled for your API key, e.g. `gemini-2.5-flash` |
 | `FEATURE_AI_CHAT` | `true` |
+
+The chat sends messages to Gemini only after the user checks the explicit consent box. Without consent, the server can still perform its local emergency keyword check, but it does not call Gemini. Use Node.js 22 or later; the Docker image is configured accordingly. Have the consent and privacy wording reviewed for the jurisdictions where the service will operate before handling real patient information.
 
 ---
 

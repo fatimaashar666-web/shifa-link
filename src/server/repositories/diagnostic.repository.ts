@@ -14,7 +14,7 @@ export interface SearchServicesParams {
 }
 
 export async function searchDiagnosticServices(params: SearchServicesParams) {
-  const where: Prisma.DiagnosticServiceWhereInput = {}
+  const where: Prisma.DiagnosticServiceWhereInput = { isActive: true }
 
   if (params.type) {
     where.type = params.type

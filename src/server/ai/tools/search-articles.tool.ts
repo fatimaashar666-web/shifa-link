@@ -9,7 +9,7 @@ import { getPublishedArticles, getFaqs } from '@/lib/sanity/client'
 import { getLocalizedValue } from '@/lib/sanity/localization'
 
 export const SearchArticlesToolInputSchema = z.object({
-  topic: z.string().describe('Health topic or keyword, e.g. "hypertension", "fasting", "telehealth", "blood test"'),
+  topic: z.string().trim().min(1).max(120).describe('Health topic or keyword, e.g. "hypertension", "fasting", "telehealth", "blood test"'),
   locale: z.string().default('en').describe('Preferred language code: en, ur, ar, de, fr, ja'),
 })
 
@@ -31,6 +31,14 @@ export async function searchArticlesTool(input: SearchArticlesToolInput): Promis
 }> {
   const parsed = SearchArticlesToolInputSchema.parse(input)
   const q = parsed.topic.toLowerCase()
+  const terms = q.split(/\s+/).filter((term) => term.length >= 3)
+  const scoreMatch = (...values: Array<string | undefined>) => {
+    const text = values.filter(Boolean).join(' ').toLowerCase()
+    return (terms.length > 0 ? terms : [q]).reduce(
+      (score, term) => score + Number(text.includes(term)),
+      0,
+    )
+  }
 
   const [articles, faqs] = await Promise.all([
     getPublishedArticles(),
@@ -38,37 +46,45 @@ export async function searchArticlesTool(input: SearchArticlesToolInput): Promis
   ])
 
   const matchingArticles: ArticleSummary[] = articles
-    .filter((a) => {
-      const enTitle = getLocalizedValue(a.title, 'en')?.toLowerCase() ?? ''
-      const enExcerpt = getLocalizedValue(a.excerpt, 'en')?.toLowerCase() ?? ''
-      const tags = (a.tags ?? []).map((t) => t.toLowerCase()).join(' ')
-      return enTitle.includes(q) || enExcerpt.includes(q) || tags.includes(q)
-    })
-    .map((a) => {
+    .map((a) => ({
+      article: a,
+      score: scoreMatch(
+        getLocalizedValue(a.title, 'en'),
+        getLocalizedValue(a.excerpt, 'en'),
+        ...(a.tags ?? []),
+      ),
+    }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5)
+    .map(({ article: a }) => {
       const title = getLocalizedValue(a.title, parsed.locale) || 'Article'
-      const excerpt = getLocalizedValue(a.excerpt, parsed.locale)
+      const excerpt = getLocalizedValue(a.excerpt, parsed.locale)?.slice(0, 500)
       return {
         id: a._id,
-        title,
+        title: title.slice(0, 200),
         slug: a.slug.current,
-        category: a.category,
+        category: a.category.slice(0, 100),
         excerpt,
       }
     })
 
   const matchingFaqs = faqs
-    .filter((f) => {
-      const enQ = getLocalizedValue(f.question, 'en')?.toLowerCase() ?? ''
-      return enQ.includes(q) || f.category.toLowerCase().includes(q)
-    })
-    .map((f) => {
+    .map((faq) => ({
+      faq,
+      score: scoreMatch(getLocalizedValue(faq.question, 'en'), faq.category),
+    }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5)
+    .map(({ faq: f }) => {
       const question = getLocalizedValue(f.question, parsed.locale) || ''
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const answerBlocks = (f.answer as any)[parsed.locale] || (f.answer as any).en || []
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const answerText = answerBlocks.map((b: any) => b.children?.map((c: any) => c.text).join('')).join('\n')
+      const answerText = answerBlocks.map((b: any) => b.children?.map((c: any) => c.text).join('')).join('\n').slice(0, 1500)
       return {
-        question,
+        question: question.slice(0, 300),
         answerText,
       }
     })

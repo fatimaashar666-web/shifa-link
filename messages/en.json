@@ -33,6 +33,16 @@
     "filter": "Filter",
     "submit": "Submit"
   },
+  "chat": {
+    "greeting": "Hello! I can look up ShifaLink doctors, diagnostic services, and approved help content.",
+    "badge": "Database-backed",
+    "subtitle": "Answers use ShifaLink listings and approved help content.",
+    "consentNotice": "To answer, your message and recent chat context may be sent to Google Gemini, including symptoms. Only public doctor and diagnostic listings and approved help content are searched. Do not include medical records, names, account details, passwords, one-time codes, or payment information.",
+    "consentLabel": "I agree to send my chat messages to Google Gemini to generate answers.",
+    "consentRequired": "This question needs an AI-generated answer. Please review the notice and check the consent box before continuing.",
+    "inputPlaceholder": "Ask about doctors, tests, or ShifaLink support...",
+    "loading": "Searching ShifaLink information..."
+  },
   "articles": {
     "description": "Clinically reviewed articles and patient education resources to help you make informed decisions regarding appointments and diagnostics.",
     "paginationLabel": "Articles pagination",

@@ -6,19 +6,20 @@
  */
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
-import { runSupportAgent } from '@/server/ai/agent'
+import { GeminiConsentRequiredError, runSupportAgent } from '@/server/ai/agent'
 import { getSession } from '@/server/auth/session'
 import { writeAuditEvent } from '@/server/audit'
-import { badRequest, internalError } from '@/lib/errors'
+import { apiError, badRequest, internalError } from '@/lib/errors'
 
 export const ChatRequestSchema = z.object({
   messages: z.array(
     z.object({
-      role: z.enum(['user', 'assistant', 'system']),
+      role: z.enum(['user', 'assistant']),
       content: z.string().min(1).max(2000),
     })
-  ).min(1),
-  locale: z.string().optional().default('en'),
+  ).min(1).max(24).refine((messages) => messages.some((message) => message.role === 'user')),
+  locale: z.enum(['en', 'ur', 'de', 'ar', 'fr', 'ja']).default('en'),
+  consentToGemini: z.boolean().default(false),
 })
 
 export async function POST(request: NextRequest) {
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
     const response = await runSupportAgent({
       messages: parsed.data.messages,
       locale: parsed.data.locale,
-      userId,
+      consentToGemini: parsed.data.consentToGemini,
     })
 
     // Log AI interaction audit event
@@ -58,12 +59,20 @@ export async function POST(request: NextRequest) {
         urgencyLevel: response.triage?.urgencyLevel,
         specialtyRecommended: response.triage?.recommendedSpecialtySlug,
         messageCount: parsed.data.messages.length,
+        consentToGemini: parsed.data.consentToGemini,
       },
       ipAddress,
     })
 
     return Response.json(response, { status: 200 })
   } catch (err) {
+    if (err instanceof GeminiConsentRequiredError) {
+      return apiError(
+        'GEMINI_CONSENT_REQUIRED',
+        'Consent is required before chat content can be sent to Google Gemini.',
+        400,
+      )
+    }
     console.error('[POST /api/v1/ai/chat] Error:', err)
     return internalError('AI support is temporarily unavailable.')
   }

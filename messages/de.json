@@ -33,6 +33,16 @@
     "filter": "Filtern",
     "submit": "Absenden"
   },
+  "chat": {
+    "greeting": "Hallo! Ich kann ShifaLink-Ärzte, Diagnostikangebote und freigegebene Hilfeinhalte suchen.",
+    "badge": "Datenbankgestützt",
+    "subtitle": "Antworten nutzen ShifaLink-Einträge und freigegebene Hilfeinhalte.",
+    "consentNotice": "Zur Beantwortung können Ihre Nachricht und der jüngste Gesprächsverlauf, einschließlich Symptomen, an Google Gemini gesendet werden. Durchsucht werden nur öffentliche Arzt- und Diagnostikeinträge sowie freigegebene Hilfeinhalte. Bitte geben Sie keine medizinischen Unterlagen, Namen, Kontodaten, Passwörter, Einmalcodes oder Zahlungsinformationen ein.",
+    "consentLabel": "Ich stimme zu, dass meine Chatnachrichten zur Erstellung von Antworten an Google Gemini gesendet werden.",
+    "consentRequired": "Für diese Frage ist eine KI-generierte Antwort erforderlich. Bitte lesen Sie den Hinweis und stimmen Sie zu, bevor Sie fortfahren.",
+    "inputPlaceholder": "Fragen zu Ärzten, Tests oder ShifaLink stellen...",
+    "loading": "ShifaLink-Informationen werden gesucht..."
+  },
   "articles": {
     "description": "Klinisch geprüfte Artikel und Gesundheitsinformationen für Patienten, die Ihnen fundierte Entscheidungen zu Terminen und Diagnostik ermöglichen.",
     "paginationLabel": "Seitennavigation für Artikel",

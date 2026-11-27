@@ -8,9 +8,9 @@ import { z } from 'zod'
 import * as doctorService from '@/server/services/doctor.service'
 
 export const SearchDoctorsToolInputSchema = z.object({
-  specialtySlug: z.string().optional().describe('Specialty slug, e.g. "cardiology", "general-medicine", "pediatrics", "dermatology"'),
-  query: z.string().optional().describe('Keyword or doctor name to match'),
-  city: z.string().optional().describe('City name, e.g. "Lahore", "Karachi", "Islamabad"'),
+  specialtySlug: z.string().trim().max(80).optional().describe('Specialty slug, e.g. "cardiology", "general-medicine", "pediatrics", "dermatology"'),
+  query: z.string().trim().max(100).optional().describe('Keyword or doctor name to match'),
+  city: z.string().trim().max(100).optional().describe('City name, e.g. "Lahore", "Karachi", "Islamabad"'),
   isVirtual: z.boolean().optional().describe('Whether telehealth video consultation is available'),
 })
 
