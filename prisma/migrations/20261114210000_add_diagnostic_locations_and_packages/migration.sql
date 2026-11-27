@@ -1,26 +1,59 @@
--- DropIndex
+-- Ensure diagnostic_bookings table exists before proceeding
+CREATE TABLE IF NOT EXISTS "diagnostic_bookings" (
+    "id" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "diagnostic_bookings_pkey" PRIMARY KEY ("id")
+);
+
+-- Create diagnostic_services if not exists
+CREATE TABLE IF NOT EXISTS "diagnostic_services" (
+    "id" TEXT NOT NULL,
+    "organizationId" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "slug" TEXT NOT NULL,
+    "type" "OrgType" NOT NULL,
+    "category" TEXT NOT NULL,
+    "basePrice" DECIMAL(10,2),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "diagnostic_services_pkey" PRIMARY KEY ("id")
+);
+
+-- Create diagnostic_service_locations if not exists
+CREATE TABLE IF NOT EXISTS "diagnostic_service_locations" (
+    "id" TEXT NOT NULL,
+    "serviceId" TEXT NOT NULL,
+    "organizationId" TEXT NOT NULL,
+    "locationId" TEXT,
+    "price" DECIMAL(10,2) NOT NULL,
+    "currency" TEXT NOT NULL DEFAULT 'PKR',
+    "isAvailable" BOOLEAN NOT NULL DEFAULT true,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "diagnostic_service_locations_pkey" PRIMARY KEY ("id")
+);
+
 DROP INDEX IF EXISTS "diagnostic_service_locations_serviceId_organizationId_key";
 
--- AlterTable
-ALTER TABLE "diagnostic_bookings" ADD COLUMN     "diagnosticLocationId" TEXT;
+-- AlterTable (guard against column already existing via IF NOT EXISTS equivalent)
+ALTER TABLE "diagnostic_bookings" ADD COLUMN IF NOT EXISTS "diagnosticLocationId" TEXT;
+
+-- Columns currency and locationId already added in previous migration; no action needed.
 
 -- AlterTable
-ALTER TABLE "diagnostic_service_locations" ADD COLUMN     "currency" TEXT NOT NULL DEFAULT 'PKR',
-ADD COLUMN     "locationId" TEXT;
-
--- AlterTable
-ALTER TABLE "diagnostic_services" ADD COLUMN     "code" TEXT,
-ADD COLUMN     "fastingHours" INTEGER,
-ADD COLUMN     "fastingRequired" BOOLEAN NOT NULL DEFAULT false,
-ADD COLUMN     "imageUrl" TEXT,
-ADD COLUMN     "isActive" BOOLEAN NOT NULL DEFAULT true,
-ADD COLUMN     "isFeatured" BOOLEAN NOT NULL DEFAULT false,
-ADD COLUMN     "isPopular" BOOLEAN NOT NULL DEFAULT false,
-ADD COLUMN     "modality" TEXT,
-ADD COLUMN     "sampleType" TEXT,
-ADD COLUMN     "searchKeywords" TEXT[] DEFAULT ARRAY[]::TEXT[],
-ADD COLUMN     "shortDescription" TEXT,
-ALTER COLUMN "basePrice" DROP NOT NULL;
+ALTER TABLE "diagnostic_services" ADD COLUMN IF NOT EXISTS "code" TEXT;
+ALTER TABLE "diagnostic_services" ADD COLUMN IF NOT EXISTS "fastingHours" INTEGER;
+ALTER TABLE "diagnostic_services" ADD COLUMN IF NOT EXISTS "fastingRequired" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "diagnostic_services" ADD COLUMN IF NOT EXISTS "imageUrl" TEXT;
+ALTER TABLE "diagnostic_services" ADD COLUMN IF NOT EXISTS "isActive" BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE "diagnostic_services" ADD COLUMN IF NOT EXISTS "isFeatured" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "diagnostic_services" ADD COLUMN IF NOT EXISTS "isPopular" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "diagnostic_services" ADD COLUMN IF NOT EXISTS "modality" TEXT;
+ALTER TABLE "diagnostic_services" ADD COLUMN IF NOT EXISTS "sampleType" TEXT;
+ALTER TABLE "diagnostic_services" ADD COLUMN IF NOT EXISTS "searchKeywords" TEXT[] DEFAULT ARRAY[]::TEXT[];
+ALTER TABLE "diagnostic_services" ADD COLUMN IF NOT EXISTS "shortDescription" TEXT;
+ALTER TABLE "diagnostic_services" ALTER COLUMN "basePrice" DROP NOT NULL;
 
 -- CreateTable
 CREATE TABLE "diagnostic_locations" (

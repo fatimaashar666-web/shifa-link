@@ -7,15 +7,28 @@ datasource db {
 }
 
 model User {
+  id                      String                   @id @default(uuid())
+  email                   String                   @unique
+  passwordHash            String?
+  emailVerifiedAt         DateTime?
+  status                  UserStatus               @default(ACTIVE)
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  auditEvents             AuditEvent[]
+  consents                ConsentRecord[]
+  doctorProfile           DoctorProfile?
+  emailVerificationTokens EmailVerificationToken[]
+  uploadedFiles           FileObject[]
+  notifications           Notification[]
+  orgMemberships          OrganizationMember[]
+  patientProfile          PatientProfile?
+  preferences             UserPreference?
+  userRoles               UserRole[]
 
-
-// Placeholder model for diagnostic_bookings used during migrations
-model DiagnosticBooking {
-  id                   String   @id @default(uuid())
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
-  diagnosticLocationId String?  // added later by migration
+  @@map("users")
 }
+
+
 
 
 
@@ -33,6 +46,8 @@ model EmailVerificationToken {
   @@map("email_verification_tokens")
 }
 
+
+
 model Role {
   id          Int        @id @default(autoincrement())
   name        String     @unique
@@ -41,6 +56,8 @@ model Role {
 
   @@map("roles")
 }
+
+
 
 model UserRole {
   id             String        @id @default(uuid())
@@ -59,6 +76,8 @@ model UserRole {
   @@index([organizationId])
   @@map("user_roles")
 }
+
+
 
 model Organization {
   id                         String                      @id @default(uuid())
@@ -79,6 +98,8 @@ model Organization {
   @@map("organizations")
 }
 
+
+
 model OrganizationMember {
   id             String       @id @default(uuid())
   organizationId String
@@ -94,6 +115,8 @@ model OrganizationMember {
   @@index([userId])
   @@map("organization_members")
 }
+
+
 
 model PatientProfile {
   id                 String              @id @default(uuid())
@@ -112,6 +135,8 @@ model PatientProfile {
 
   @@map("patient_profiles")
 }
+
+
 
 model DoctorProfile {
   id                 String                  @id @default(uuid())
@@ -136,6 +161,8 @@ model DoctorProfile {
   @@map("doctor_profiles")
 }
 
+
+
 model UserPreference {
   userId    String   @id
   locale    String   @default("en")
@@ -145,6 +172,8 @@ model UserPreference {
 
   @@map("user_preferences")
 }
+
+
 
 model Specialty {
   id          String            @id @default(uuid())
@@ -158,6 +187,8 @@ model Specialty {
 
   @@map("specialties")
 }
+
+
 
 model DoctorSpecialty {
   id          String        @id @default(uuid())
@@ -173,6 +204,8 @@ model DoctorSpecialty {
   @@map("doctor_specialties")
 }
 
+
+
 model DoctorQualification {
   id          String        @id @default(uuid())
   doctorId    String
@@ -185,6 +218,8 @@ model DoctorQualification {
   @@map("doctor_qualifications")
 }
 
+
+
 model DoctorLanguage {
   id           String        @id @default(uuid())
   doctorId     String
@@ -195,6 +230,8 @@ model DoctorLanguage {
   @@index([doctorId])
   @@map("doctor_languages")
 }
+
+
 
 model DoctorLocation {
   id             String               @id @default(uuid())
@@ -214,6 +251,8 @@ model DoctorLocation {
   @@map("doctor_locations")
 }
 
+
+
 model DoctorAvailability {
   id                  String         @id @default(uuid())
   doctorId            String
@@ -231,6 +270,8 @@ model DoctorAvailability {
   @@map("doctor_availability")
 }
 
+
+
 model AvailabilityException {
   id          String        @id @default(uuid())
   doctorId    String
@@ -245,6 +286,8 @@ model AvailabilityException {
   @@index([doctorId])
   @@map("availability_exceptions")
 }
+
+
 
 model Appointment {
   id                 String            @id @default(uuid())
@@ -275,6 +318,8 @@ model Appointment {
   @@index([scheduledAt])
   @@map("appointments")
 }
+
+
 
 model DiagnosticService {
   id               String                      @id @default(uuid())
@@ -311,6 +356,8 @@ model DiagnosticService {
   @@map("diagnostic_services")
 }
 
+
+
 model DiagnosticLocation {
   id                     String                      @id @default(uuid())
   organizationId         String
@@ -335,6 +382,8 @@ model DiagnosticLocation {
   @@map("diagnostic_locations")
 }
 
+
+
 model DiagnosticServiceLocation {
   id             String              @id @default(uuid())
   serviceId      String
@@ -353,6 +402,8 @@ model DiagnosticServiceLocation {
   @@index([locationId])
   @@map("diagnostic_service_locations")
 }
+
+
 
 model DiagnosticPackage {
   id              String                  @id @default(uuid())
@@ -376,6 +427,8 @@ model DiagnosticPackage {
   @@map("diagnostic_packages")
 }
 
+
+
 model DiagnosticPackageItem {
   id        String            @id @default(uuid())
   packageId String
@@ -387,6 +440,8 @@ model DiagnosticPackageItem {
   @@index([serviceId])
   @@map("diagnostic_package_items")
 }
+
+
 
 model DiagnosticBooking {
   id                   String                   @id @default(uuid())
@@ -420,6 +475,8 @@ model DiagnosticBooking {
   @@map("diagnostic_bookings")
 }
 
+
+
 model DiagnosticBookingEvent {
   id        String                  @id @default(uuid())
   bookingId String
@@ -432,6 +489,8 @@ model DiagnosticBookingEvent {
   @@index([bookingId])
   @@map("diagnostic_booking_events")
 }
+
+
 
 model FileObject {
   id               String            @id @default(uuid())
@@ -449,6 +508,8 @@ model FileObject {
   @@index([uploadedBy])
   @@map("file_objects")
 }
+
+
 
 model MedicalRecord {
   id           String                @id @default(uuid())
@@ -468,6 +529,8 @@ model MedicalRecord {
   @@map("medical_records")
 }
 
+
+
 model RecordAccessGrant {
   id                String        @id @default(uuid())
   recordId          String
@@ -484,6 +547,8 @@ model RecordAccessGrant {
   @@map("record_access_grants")
 }
 
+
+
 model DiagnosticReport {
   id           String            @id @default(uuid())
   bookingId    String
@@ -497,6 +562,8 @@ model DiagnosticReport {
   @@index([bookingId])
   @@map("diagnostic_reports")
 }
+
+
 
 model Notification {
   id         String           @id @default(uuid())
@@ -513,6 +580,8 @@ model Notification {
   @@index([userId, isRead])
   @@map("notifications")
 }
+
+
 
 model AuditEvent {
   id             String        @id @default(uuid())
@@ -534,6 +603,8 @@ model AuditEvent {
   @@map("audit_events")
 }
 
+
+
 model ConsentRecord {
   id          String    @id @default(uuid())
   patientId   String
@@ -546,6 +617,8 @@ model ConsentRecord {
   @@index([patientId, consentType])
   @@map("consent_records")
 }
+
+
 
 model Faq {
   id          String   @id @default(uuid())
@@ -564,6 +637,8 @@ model Faq {
   @@map("faqs")
 }
 
+
+
 enum UserStatus {
   ACTIVE
   PENDING
@@ -571,17 +646,23 @@ enum UserStatus {
   DEACTIVATED
 }
 
+
+
 enum OrgType {
   CLINIC
   LAB
   RADIOLOGY
 }
 
+
+
 enum OrgStatus {
   ACTIVE
   PENDING_VERIFICATION
   SUSPENDED
 }
+
+
 
 enum VerificationStatus {
   PENDING
@@ -590,12 +671,16 @@ enum VerificationStatus {
   SUSPENDED
 }
 
+
+
 enum Gender {
   MALE
   FEMALE
   OTHER
   PREFER_NOT_TO_SAY
 }
+
+
 
 enum BloodGroup {
   A_POSITIVE
@@ -609,6 +694,8 @@ enum BloodGroup {
   UNKNOWN
 }
 
+
+
 enum ActorType {
   USER
   AGENT
@@ -616,10 +703,14 @@ enum ActorType {
   WORKER
 }
 
+
+
 enum AppointmentType {
   IN_PERSON
   VIDEO
 }
+
+
 
 enum AppointmentStatus {
   REQUESTED
@@ -628,6 +719,8 @@ enum AppointmentStatus {
   CANCELLED
   NO_SHOW
 }
+
+
 
 enum DayOfWeek {
   MONDAY
@@ -638,6 +731,8 @@ enum DayOfWeek {
   SATURDAY
   SUNDAY
 }
+
+
 
 enum NotificationType {
   APPOINTMENT_REQUESTED
@@ -651,6 +746,8 @@ enum NotificationType {
   RECORD_SHARED
 }
 
+
+
 enum DiagnosticBookingStatus {
   REQUESTED
   CONFIRMED
@@ -660,6 +757,8 @@ enum DiagnosticBookingStatus {
   CANCELLED
 }
 
+
+
 enum MedicalRecordCategory {
   LAB_REPORT
   RADIOLOGY_IMAGE
@@ -668,3 +767,5 @@ enum MedicalRecordCategory {
   VACCINATION
   OTHER
 }
+
+
