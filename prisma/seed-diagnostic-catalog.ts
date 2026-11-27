@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 import { Pool } from 'pg'
 import { PrismaPg } from '@prisma/adapter-pg'
@@ -83,6 +84,11 @@ function parseOptionalNumber(value: string, field: string, rowNumber: number): n
   return parsed
 }
 
+function diagnosticServiceId(code: string): string {
+  const hex = createHash('md5').update(`shifalink:diagnostic-service:${code}`).digest('hex')
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`
+}
+
 function readCatalog(): CatalogRow[] {
   const csvPath = resolve(process.cwd(), 'prisma/shifalink_karachi_lab_test_catalog.csv')
   const lines = readFileSync(csvPath, 'utf-8')
@@ -110,7 +116,7 @@ function readCatalog(): CatalogRow[] {
       throw new Error(`Catalog row ${rowNumber} has unsupported type: ${row.type}`)
     }
     return {
-      id: `svc-catalog-${row.code}`,
+      id: diagnosticServiceId(row.code),
       code: row.code,
       name: row.name,
       slug: row.slug,
