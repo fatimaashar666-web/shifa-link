@@ -1,0 +1,140 @@
+[
+  {
+    "slug": "book-appointment",
+    "category": "appointments",
+    "isQuick": true,
+    "isPublished": true,
+    "sortOrder": 1,
+    "question": {
+      "en": "How do I book an appointment with a doctor?",
+      "ur": "میں ڈاکٹر کے ساتھ اپائنٹمنٹ کیسے بک کروں؟",
+      "ar": "كيف أحجز موعداً مع طبيب؟",
+      "de": "Wie buche ich einen Termin bei einem Arzt?",
+      "fr": "Comment prendre rendez-vous avec un médecin ?",
+      "ja": "医師との予約はどのように取りますか？"
+    },
+    "answer": {
+      "en": "Go to Find a Doctor, filter by specialty, city, or video consultation, select an available time slot on the doctor's profile, and confirm your booking.",
+      "ur": "ڈاکٹر تلاش کریں پر جائیں، شعبہ، شہر یا ویڈیو مشاورت کے مطابق فلٹر کریں، ڈاکٹر کی پروفائل پر دستیاب وقت منتخب کریں اور بکنگ کی تصدیق کریں۔",
+      "ar": "انتقل إلى البحث عن طبيب، وقم بالتصفية حسب التخصص أو المدينة أو الاستشارة المرئية، ثم اختر وقتاً متاحاً في ملف الطبيب وأكد الحجز.",
+      "de": "Gehen Sie zu Arzt finden, filtern Sie nach Fachgebiet, Stadt oder Videosprechstunde, wählen Sie ein freies Zeitfenster im Arztprofil und bestätigen Sie Ihre Buchung.",
+      "fr": "Allez dans Trouver un médecin, filtrez par spécialité, ville ou téléconsultation, choisissez un créneau disponible sur le profil du médecin et confirmez.",
+      "ja": "「医師を検索」から診療科・地域・オンライン診療で絞り込み、医師のプロフィールで空き時間を選択して予約を確定してください。"
+    }
+  },
+  {
+    "slug": "book-lab-test",
+    "category": "diagnostics",
+    "isQuick": true,
+    "isPublished": true,
+    "sortOrder": 2,
+    "question": {
+      "en": "How do I book a lab or radiology test?",
+      "ur": "میں لیب یا ریڈیالوجی ٹیسٹ کیسے بک کروں؟",
+      "ar": "كيف أحجز فحص مختبر أو أشعة؟",
+      "de": "Wie buche ich einen Labor- oder Radiologietest?",
+      "fr": "Comment réserver un test de laboratoire ou de radiologie ?",
+      "ja": "検査や放射線科の予約はどのように行いますか？"
+    },
+    "answer": {
+      "en": "Open Lab Tests or Radiology Tests from the navigation menu, choose a test and diagnostic center (or home sample collection where available), select a date and time, and confirm your booking.",
+      "ur": "نیویگیشن مینو سے لیب ٹیسٹ یا ریڈیالوجی ٹیسٹ کھولیں، ٹیسٹ اور تشخیصی مرکز (یا دستیاب ہونے پر ہوم سیمپل کلیکشن) منتخب کریں، تاریخ اور وقت چنیں اور بکنگ کی تصدیق کریں۔",
+      "ar": "افتح فحوصات المختبر أو فحوصات الأشعة من القائمة، واختر الفحص والمركز التشخيصي (أو سحب العينة المنزلي عند توفره)، ثم حدد التاريخ والوقت وأكد الحجز.",
+      "de": "Öffnen Sie Labortests oder Radiologie im Menü, wählen Sie den Test und das Zentrum (oder Hausabholung, falls verfügbar), legen Sie Datum und Uhrzeit fest und bestätigen Sie.",
+      "fr": "Ouvrez Analyses de laboratoire ou Radiologie dans le menu, choisissez le test et le centre (ou le prélèvement à domicile si disponible), sélectionnez une date et confirmez.",
+      "ja": "メニューから「臨床検査」または「放射線検査」を開き、検査項目と施設（対応していれば自宅採血）を選び、日時を指定して予約を確定してください。"
+    }
+  },
+  {
+    "slug": "video-consultation",
+    "category": "telehealth",
+    "isQuick": true,
+    "isPublished": true,
+    "sortOrder": 3,
+    "question": {
+      "en": "How do video consultations work?",
+      "ur": "ویڈیو مشاورت کیسے کام کرتی ہے؟",
+      "ar": "كيف تعمل الاستشارات المرئية؟",
+      "de": "Wie funktionieren Videosprechstunden?",
+      "fr": "Comment fonctionnent les téléconsultations ?",
+      "ja": "オンライン診療はどのように行われますか？"
+    },
+    "answer": {
+      "en": "Book a virtual slot with a verified doctor. Once confirmed, a protected meeting link appears in your Patient Dashboard appointments list at the scheduled time.",
+      "ur": "تصدیق شدہ ڈاکٹر کے ساتھ ورچوئل وقت بک کریں۔ تصدیق کے بعد، مقررہ وقت پر آپ کے پیشنٹ ڈیش بورڈ کی اپائنٹمنٹس لسٹ میں محفوظ میٹنگ لنک ظاہر ہو جائے گا۔",
+      "ar": "احجز موعداً افتراضياً مع طبيب معتمد. بعد التأكيد، سيظهر رابط الاجتماع المحمي في قائمة مواعيدك بلوحة تحكم المريض في الوقت المحدد.",
+      "de": "Buchen Sie ein virtuelles Zeitfenster bei einem verifizierten Arzt. Nach der Bestätigung erscheint der geschützte Meeting-Link pünktlich in Ihrem Patienten-Dashboard.",
+      "fr": "Réservez un créneau virtuel avec un médecin vérifié. Une fois confirmé, un lien de réunion sécurisé apparaît dans votre tableau de bord patient à l'heure prévue.",
+      "ja": "認定医師のオンライン枠を予約してください。確定後、予約時刻になると患者ダッシュボードの予約一覧に保護された通話リンクが表示されます。"
+    }
+  },
+  {
+    "slug": "medical-records-privacy",
+    "category": "records",
+    "isQuick": true,
+    "isPublished": true,
+    "sortOrder": 4,
+    "question": {
+      "en": "Who can see my ShifaLink Drive medical records?",
+      "ur": "میرے شفا لنک ڈرائیو کے طبی ریکارڈز کون دیکھ سکتا ہے؟",
+      "ar": "من يمكنه رؤية سجلاتي الطبية في ShifaLink Drive؟",
+      "de": "Wer kann meine Krankenakten in ShifaLink Drive sehen?",
+      "fr": "Qui peut voir mes dossiers médicaux sur ShifaLink Drive ?",
+      "ja": "ShifaLink Driveの医療記録は誰が閲覧できますか？"
+    },
+    "answer": {
+      "en": "Your medical records are private by default and visible only to you. You can grant time-limited, revocable access to a specific doctor from ShifaLink Drive.",
+      "ur": "آپ کے طبی ریکارڈز بنیادی طور پر نجی ہیں اور صرف آپ کو نظر آتے ہیں۔ آپ شفا لنک ڈرائیو سے کسی مخصوص ڈاکٹر کو محدود وقت کے لیے اور قابلِ منسوخی رسائی دے سکتے ہیں۔",
+      "ar": "سجلاتك الطبية خاصة افتراضياً ولا يراها سواك. يمكنك منح طبيب محدد صلاحية وصول مؤقتة وقابلة للإلغاء من خلال ShifaLink Drive.",
+      "de": "Ihre Krankenakten sind standardmäßig privat und nur für Sie sichtbar. Über ShifaLink Drive können Sie einem bestimmten Arzt zeitlich begrenzten, widerrufbaren Zugriff gewähren.",
+      "fr": "Vos dossiers médicaux sont privés par défaut et visibles uniquement par vous. Vous pouvez accorder un accès temporaire et révocable à un médecin spécifique depuis ShifaLink Drive.",
+      "ja": "医療記録は初期設定で非公開となっており、ご本人のみが閲覧できます。ShifaLink Driveから特定の医師へ期限付き・取り消し可能なアクセス権を付与できます。"
+    }
+  },
+  {
+    "slug": "reschedule-cancel-appointment",
+    "category": "appointments",
+    "isQuick": true,
+    "isPublished": true,
+    "sortOrder": 5,
+    "question": {
+      "en": "Can I reschedule or cancel my appointment?",
+      "ur": "کیا میں اپنی اپائنٹمنٹ کا وقت تبدیل یا منسوخ کر سکتا ہوں؟",
+      "ar": "هل يمكنني إعادة جدولة موعدي أو إلغاؤه؟",
+      "de": "Kann ich meinen Termin verschieben oder absagen?",
+      "fr": "Puis-je reporter ou annuler mon rendez-vous ?",
+      "ja": "予約の日時変更やキャンセルはできますか？"
+    },
+    "answer": {
+      "en": "Yes. Sign in to your Patient Dashboard, open your upcoming appointments, and choose Reschedule or Cancel before the consultation starts.",
+      "ur": "جی ہاں۔ اپنے پیشنٹ ڈیش بورڈ میں سائن ان کریں، آنے والی اپائنٹمنٹس کھولیں، اور مشاورت شروع ہونے سے پہلے وقت تبدیل کریں یا منسوخ کریں منتخب کریں۔",
+      "ar": "نعم. سجّل الدخول إلى لوحة تحكم المريض، وافتح مواعيدك القادمة، واختر إعادة الجدولة أو الإلغاء قبل بدء الاستشارة.",
+      "de": "Ja. Melden Sie sich in Ihrem Patienten-Dashboard an, öffnen Sie Ihre bevorstehenden Termine und wählen Sie vor Beginn der Sprechstunde Verschieben oder Absagen.",
+      "fr": "Oui. Connectez-vous à votre tableau de bord patient, ouvrez vos rendez-vous à venir et choisissez Reporter ou Annuler avant le début de la consultation.",
+      "ja": "はい。患者ダッシュボードにサインインし、今後の予約一覧を開いて、診察開始前に「日時変更」または「キャンセル」を選択してください。"
+    }
+  },
+  {
+    "slug": "view-diagnostic-reports",
+    "category": "diagnostics",
+    "isQuick": false,
+    "isPublished": true,
+    "sortOrder": 6,
+    "question": {
+      "en": "Where do I find my published lab and radiology reports?",
+      "ur": "مجھے اپنی شائع شدہ لیب اور ریڈیالوجی رپورٹس کہاں ملیں گی؟",
+      "ar": "أين أجد تقارير المختبر والأشعة المنشورة الخاصة بي؟",
+      "de": "Wo finde ich meine veröffentlichten Labor- und Radiologieberichte?",
+      "fr": "Où puis-je trouver mes comptes-rendus de laboratoire et de radiologie ?",
+      "ja": "公開された検査結果や放射線レポートはどこで確認できますか？"
+    },
+    "answer": {
+      "en": "Once a diagnostic provider publishes your report, you will receive a notification and can view or download it from your Diagnostic Bookings or ShifaLink Drive in your dashboard.",
+      "ur": "جب تشخیصی مرکز آپ کی رپورٹ شائع کر دیتا ہے تو آپ کو اطلاع ملتی ہے اور آپ اسے اپنے ڈیش بورڈ میں تشخیصی بکنگز یا شفا لنک ڈرائیو سے دیکھ یا ڈاؤن لوڈ کر سکتے ہیں۔",
+      "ar": "بمجرد نشر التقرير من قِبل مركز التشخيص، ستصلك إشعارات ويمكنك عرضه أو تنزيله من حجوزات الفحوصات أو ShifaLink Drive في لوحة التحكم.",
+      "de": "Sobald das Diagnosezentrum Ihren Bericht veröffentlicht, erhalten Sie eine Benachrichtigung und können ihn im Dashboard unter Diagnosebuchungen oder ShifaLink Drive ansehen oder herunterladen.",
+      "fr": "Dès que le centre diagnostique publie votre rapport, vous recevez une notification et pouvez le consulter ou le télécharger depuis vos réservations ou ShifaLink Drive.",
+      "ja": "検査機関がレポートを公開すると通知が届き、ダッシュボードの「検査予約」または「ShifaLink Drive」から閲覧・ダウンロードできます。"
+    }
+  }
+]

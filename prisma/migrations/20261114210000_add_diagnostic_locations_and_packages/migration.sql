@@ -1,5 +1,5 @@
 -- DropIndex
-DROP INDEX "diagnostic_service_locations_serviceId_organizationId_key";
+DROP INDEX IF EXISTS "diagnostic_service_locations_serviceId_organizationId_key";
 
 -- AlterTable
 ALTER TABLE "diagnostic_bookings" ADD COLUMN     "diagnosticLocationId" TEXT;

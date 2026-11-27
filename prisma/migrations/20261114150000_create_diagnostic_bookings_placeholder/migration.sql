@@ -1,0 +1,1 @@
+-- Create placeholder table for diagnostic_bookings required by later migrations\nCREATE TABLE "diagnostic_bookings" (\n    "id" TEXT NOT NULL,\n    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    "updatedAt" TIMESTAMP(3) NOT NULL,\n    CONSTRAINT "diagnostic_bookings_pkey" PRIMARY KEY ("id")\n);\n

@@ -7,26 +7,17 @@ datasource db {
 }
 
 model User {
-  id                      String                   @id @default(uuid())
-  email                   String                   @unique
-  passwordHash            String?
-  emailVerifiedAt         DateTime?
-  status                  UserStatus               @default(ACTIVE)
-  createdAt               DateTime                 @default(now())
-  updatedAt               DateTime                 @updatedAt
-  auditEvents             AuditEvent[]
-  consents                ConsentRecord[]
-  doctorProfile           DoctorProfile?
-  emailVerificationTokens EmailVerificationToken[]
-  uploadedFiles           FileObject[]
-  notifications           Notification[]
-  orgMemberships          OrganizationMember[]
-  patientProfile          PatientProfile?
-  preferences             UserPreference?
-  userRoles               UserRole[]
 
-  @@map("users")
+
+// Placeholder model for diagnostic_bookings used during migrations
+model DiagnosticBooking {
+  id                   String   @id @default(uuid())
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  diagnosticLocationId String?  // added later by migration
 }
+
+
 
 model EmailVerificationToken {
   id         String    @id @default(uuid())
@@ -554,6 +545,23 @@ model ConsentRecord {
 
   @@index([patientId, consentType])
   @@map("consent_records")
+}
+
+model Faq {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  category    String
+  question    Json
+  answer      Json
+  isQuick     Boolean  @default(true)
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, isQuick, sortOrder])
+  @@index([category])
+  @@map("faqs")
 }
 
 enum UserStatus {

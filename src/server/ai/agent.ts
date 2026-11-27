@@ -49,6 +49,13 @@ const CLINICAL_DISCLAIMER =
 const FUNCTION_NAMES = ['search_doctors', 'search_diagnostics', 'search_articles'] as const
 const MAX_TOOL_CALLS = FUNCTION_NAMES.length
 const MAX_CONTEXT_MESSAGES = 12
+const MODEL_REQUEST_TIMEOUT_MS = 18_000
+const FALLBACK_MODELS = [
+  'gemini-3.1-flash-lite',
+  'gemini-3.5-flash',
+  'gemini-3.6-flash',
+  'gemini-3.8-flash',
+] as const
 
 const SUPPORT_FUNCTIONS: FunctionDeclaration[] = [
   {
@@ -113,7 +120,146 @@ function getGeminiConfiguration() {
     throw new Error('AI_PROVIDER_MODEL is not configured.')
   }
 
-  return { ai: new GoogleGenAI({ apiKey }), model }
+  const candidateModels = Array.from(new Set([model, ...FALLBACK_MODELS]))
+  return { ai: new GoogleGenAI({ apiKey }), candidateModels }
+}
+
+function isRetryableModelError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false
+  const record = err as { status?: number; name?: string; message?: string }
+  if (record.status && [404, 429, 500, 502, 503, 504].includes(record.status)) {
+    return true
+  }
+  if (record.name === 'AbortError' || record.name === 'TimeoutError') {
+    return true
+  }
+  const msg = (record.message ?? '').toLowerCase()
+  return (
+    msg.includes('unavailable') ||
+    msg.includes('high demand') ||
+    msg.includes('overloaded') ||
+    msg.includes('timeout') ||
+    msg.includes('aborted') ||
+    msg.includes('fetch failed') ||
+    msg.includes('econnreset') ||
+    msg.includes('etimedout')
+  )
+}
+
+async function generateWithFallback<T>(
+  candidateModels: string[],
+  run: (model: string, abortSignal: AbortSignal) => Promise<T>,
+): Promise<{ result: T; model: string }> {
+  let lastError: unknown
+  for (let i = 0; i < candidateModels.length; i++) {
+    const model = candidateModels[i]
+    try {
+      const result = await run(model, AbortSignal.timeout(MODEL_REQUEST_TIMEOUT_MS))
+      return { result, model }
+    } catch (err) {
+      lastError = err
+      const hasMore = i < candidateModels.length - 1
+      if (!hasMore || !isRetryableModelError(err)) {
+        throw err
+      }
+      console.warn(`[SupportAgent] Model "${model}" unavailable, falling back to next candidate.`, err)
+    }
+  }
+  throw lastError
+}
+
+const SPECIALTY_KEYWORD_MAP: Array<[RegExp, string]> = [
+  [/cardiolog/i, 'cardiology'],
+  [/dermatolog|skin|rash/i, 'dermatology'],
+  [/pediatric|child/i, 'pediatrics'],
+  [/general\s*(medicine|physician|doctor)/i, 'general-medicine'],
+  [/orthop/i, 'orthopedics'],
+  [/neurolog/i, 'neurology'],
+  [/gynecolog|obstetric/i, 'gynecology'],
+]
+
+function formatFallbackReply(params: {
+  doctors: DoctorSummary[]
+  diagnostics: DiagnosticServiceSummary[]
+  articles: ArticleSummary[]
+  faqs: Array<{ question: string; answerText: string }>
+}): string {
+  const parts: string[] = []
+
+  if (params.doctors.length > 0) {
+    const lines = params.doctors.slice(0, 3).map(
+      (d) =>
+        `• Dr. ${d.fullName}${d.primarySpecialty ? ` (${d.primarySpecialty})` : ''} — Fee: Rs. ${d.consultationFee.toLocaleString()}`,
+    )
+    parts.push(`Here are matching verified doctors on ShifaLink:\n${lines.join('\n')}`)
+  }
+
+  if (params.diagnostics.length > 0) {
+    const lines = params.diagnostics.slice(0, 3).map(
+      (s) => `• ${s.name} (${s.category}) — Rs. ${s.basePrice.toLocaleString()}`,
+    )
+    parts.push(`Here are matching diagnostic services:\n${lines.join('\n')}`)
+  }
+
+  if (params.faqs.length > 0) {
+    const faq = params.faqs[0]
+    parts.push(`${faq.question}\n${faq.answerText}`)
+  } else if (params.articles.length > 0) {
+    const lines = params.articles.slice(0, 3).map((a) => `• ${a.title}${a.excerpt ? `: ${a.excerpt}` : ''}`)
+    parts.push(`Related ShifaLink health guides:\n${lines.join('\n')}`)
+  }
+
+  if (parts.length === 0) {
+    return 'I can help you search ShifaLink doctors, lab/radiology tests, and help guides. Try asking for a specialty (e.g. "cardiologist"), a diagnostic test (e.g. "CBC" or "X-Ray"), or a platform question.'
+  }
+
+  return parts.join('\n\n')
+}
+
+async function runLocalToolFallback(
+  lastUserMessage: string,
+  locale: string,
+  triage: TriageResult,
+): Promise<SupportAgentResponse> {
+  const matchedSpecialty =
+    triage.recommendedSpecialtySlug ??
+    SPECIALTY_KEYWORD_MAP.find(([pattern]) => pattern.test(lastUserMessage))?.[1]
+
+  const cleanedQuery = lastUserMessage
+    .replace(/[^\w\s-]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 3 && !['find', 'need', 'want', 'book', 'how', 'the', 'for', 'with', 'about', 'can', 'you'].includes(w.toLowerCase()))
+    .slice(0, 3)
+    .join(' ')
+
+  const [doctorsRes, diagnosticsRes, articlesRes] = await Promise.all([
+    matchedSpecialty || /doctor|specialist|consult|appointment|cardiolog|dermatolog|pediatric/i.test(lastUserMessage)
+      ? searchDoctorsTool(matchedSpecialty ? { specialtySlug: matchedSpecialty } : { query: cleanedQuery || undefined })
+      : Promise.resolve({ doctors: [], total: 0 }),
+    /lab|test|blood|xray|x-ray|radiology|scan|ultrasound|diagnostic|cbc|lipid|hba1c/i.test(lastUserMessage)
+      ? searchDiagnosticsTool({ query: cleanedQuery || undefined })
+      : Promise.resolve({ services: [], total: 0 }),
+    searchArticlesTool({ topic: cleanedQuery || lastUserMessage.slice(0, 80), locale }),
+  ])
+
+  const suggestedDoctors = doctorsRes.doctors.slice(0, 3)
+  const suggestedDiagnostics = diagnosticsRes.services.slice(0, 3)
+  const suggestedArticles = articlesRes.articles.slice(0, 3)
+
+  return {
+    reply: formatFallbackReply({
+      doctors: suggestedDoctors,
+      diagnostics: suggestedDiagnostics,
+      articles: suggestedArticles,
+      faqs: articlesRes.faqs,
+    }),
+    triage,
+    suggestedDoctors,
+    suggestedDiagnostics,
+    suggestedArticles,
+    isEmergency: false,
+    disclaimer: CLINICAL_DISCLAIMER,
+  }
 }
 
 function getSystemInstruction(locale: string) {
@@ -155,7 +301,7 @@ export async function runSupportAgent(params: {
     throw new GeminiConsentRequiredError()
   }
 
-  const { ai, model } = getGeminiConfiguration()
+  const { ai, candidateModels } = getGeminiConfiguration()
   const locale = params.locale ?? 'en'
   const systemInstruction = getSystemInstruction(locale)
   const contents: Content[] = params.messages.slice(-MAX_CONTEXT_MESSAGES).map((message) => ({
@@ -163,22 +309,37 @@ export async function runSupportAgent(params: {
     parts: [{ text: message.content }],
   }))
 
-  const toolSelection = await ai.models.generateContent({
-    model,
-    contents,
-    config: {
-      systemInstruction,
-      temperature: 0.1,
-      maxOutputTokens: 700,
-      tools: [{ functionDeclarations: SUPPORT_FUNCTIONS }],
-      toolConfig: {
-        functionCallingConfig: {
-          mode: FunctionCallingConfigMode.ANY,
-          allowedFunctionNames: [...FUNCTION_NAMES],
+  let toolSelection: Awaited<ReturnType<typeof ai.models.generateContent>>
+  let activeModel: string
+  try {
+    const selected = await generateWithFallback(candidateModels, (model, abortSignal) =>
+      ai.models.generateContent({
+        model,
+        contents,
+        config: {
+          abortSignal,
+          systemInstruction,
+          temperature: 0.1,
+          maxOutputTokens: 700,
+          tools: [{ functionDeclarations: SUPPORT_FUNCTIONS }],
+          toolConfig: {
+            functionCallingConfig: {
+              mode: FunctionCallingConfigMode.ANY,
+              allowedFunctionNames: [...FUNCTION_NAMES],
+            },
+          },
         },
-      },
-    },
-  })
+      }),
+    )
+    toolSelection = selected.result
+    activeModel = selected.model
+  } catch (err) {
+    if (isRetryableModelError(err)) {
+      console.warn('[SupportAgent] All Gemini models unavailable during tool selection; using local tool fallback.', err)
+      return runLocalToolFallback(lastUserMessage, locale, triage)
+    }
+    throw err
+  }
 
   const functionCalls = toolSelection.functionCalls ?? []
   if (functionCalls.length === 0 || functionCalls.length > MAX_TOOL_CALLS) {
@@ -194,6 +355,7 @@ export async function runSupportAgent(params: {
   const suggestedDoctors: DoctorSummary[] = []
   const suggestedDiagnostics: DiagnosticServiceSummary[] = []
   const suggestedArticles: ArticleSummary[] = []
+  const collectedFaqs: Array<{ question: string; answerText: string }> = []
 
   for (const call of functionCalls) {
     if (!call.name) {
@@ -249,6 +411,7 @@ export async function runSupportAgent(params: {
         const input = SearchArticlesToolInputSchema.parse(call.args)
         const result = await searchArticlesTool({ topic: input.topic, locale })
         suggestedArticles.push(...result.articles)
+        collectedFaqs.push(...result.faqs)
         functionResponseParts.push({
           functionResponse: {
             id: call.id,
@@ -263,20 +426,38 @@ export async function runSupportAgent(params: {
     }
   }
 
-  const completion = await ai.models.generateContent({
-    model,
-    contents: [
-      ...contents,
-      functionCallContent,
-      { role: 'user', parts: functionResponseParts },
-    ],
-    config: {
-      systemInstruction,
-      temperature: 0.1,
-      maxOutputTokens: 700,
-    },
-  })
-  const reply = completion.text?.trim()
+  const completionModels = [activeModel, ...candidateModels.filter((m) => m !== activeModel)]
+  let reply: string | undefined
+  try {
+    const { result: completion } = await generateWithFallback(completionModels, (model, abortSignal) =>
+      ai.models.generateContent({
+        model,
+        contents: [
+          ...contents,
+          functionCallContent,
+          { role: 'user', parts: functionResponseParts },
+        ],
+        config: {
+          abortSignal,
+          systemInstruction,
+          temperature: 0.1,
+          maxOutputTokens: 700,
+        },
+      }),
+    )
+    reply = completion.text?.trim()
+  } catch (err) {
+    if (!isRetryableModelError(err)) {
+      throw err
+    }
+    console.warn('[SupportAgent] All Gemini models unavailable during completion; formatting retrieved tool results.', err)
+    reply = formatFallbackReply({
+      doctors: suggestedDoctors,
+      diagnostics: suggestedDiagnostics,
+      articles: suggestedArticles,
+      faqs: collectedFaqs,
+    })
+  }
   if (!reply) {
     throw new Error('Gemini returned an empty chat response.')
   }

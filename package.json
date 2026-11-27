@@ -14,6 +14,7 @@
     "db:seed": "ts-node -T prisma/seed.ts",
     "db:seed:diagnostics": "ts-node -T prisma/seed-diagnostic-catalog.ts",
     "db:seed:diagnostic-translations": "ts-node -T prisma/seed-diagnostic-translations.ts",
+    "db:seed:faqs": "ts-node -T prisma/seed-faqs.ts",
     "db:reset": "prisma migrate reset",
     "cms:dev": "node scripts/run-sanity.mjs dev",
     "cms:build": "node scripts/run-sanity.mjs build",
