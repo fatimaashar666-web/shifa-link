@@ -34,7 +34,7 @@ This guide details the step-by-step production deployment of **ShifaLink** to [R
 
 1. A Railway account ([railway.com](https://railway.com)).
 2. A PostgreSQL database (e.g., Supabase, Railway Postgres, or Neon).
-3. Cloudflare R2 bucket (or AWS S3 bucket) for medical file storage (ADR-06).
+3. Railway S3 bucket for medical file storage (ADR-06).
 4. Sanity project credentials (`NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`).
 
 ---
